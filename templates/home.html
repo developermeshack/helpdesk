@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{% if g.user.is_staff %}All tickets{% else %}My tickets{% endif %}</h1>
+<form method="get">
+  <label>Status
+    <select name="status">
+      <option value="">All</option>
+      {% for option in STATUSES %}<option {% if option == status %}selected{% endif %}>{{ option }}</option>{% endfor %}
+    </select>
+  </label>
+  <button>Filter</button>
+</form>
+<div class="scroll">
+  <table>
+    <tr><th>Ticket</th><th>From</th><th>Priority</th><th>Status</th></tr>
+    {% for ticket in tickets %}
+    <tr>
+      <td><a href="{{ url_for('view_ticket', ticket_id=ticket.id) }}">{{ ticket.title }}</a></td>
+      <td>{{ ticket.email }}</td>
+      <td class="{{ ticket.priority }}">{{ ticket.priority }}</td>
+      <td>{{ ticket.status }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4">No tickets here.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+
+<h2>Raise a ticket</h2>
+<form method="post" action="{{ url_for('create_ticket') }}">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <label>Title <input name="title" maxlength="200" required></label>
+  <label>What is happening? <textarea name="body" required></textarea></label>
+  <label>Priority
+    <select name="priority">
+      {% for option in PRIORITIES %}<option {% if option == "Normal" %}selected{% endif %}>{{ option }}</option>{% endfor %}
+    </select>
+  </label>
+  <button>Send ticket</button>
+</form>
+{% endblock %}
